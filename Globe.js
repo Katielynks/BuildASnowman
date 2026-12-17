@@ -84,31 +84,33 @@ new SourceLoader().load(shaderFiles, function(shaders) {
 });
 
 const { scene, camera, controls } = createScene(canvas, renderer);
-const backgroundTexture = new THREE.TextureLoader().load(
-    'textures/background.png'
-);
 
-backgroundTexture.colorSpace = THREE.SRGBColorSpace;
-scene.background = backgroundTexture;
+const skybox = new THREE.CubeTextureLoader()
+    .setPath('textures/skybox/')
+    .load([
+        'px.png', 'nx.png',
+        'py.png', 'ny.png',
+        'pz.png', 'nz.png'
+    ]);
 
-function updateBackground() {
-    if (!backgroundTexture.image) return;
-
-    const canvasAspect = canvas.clientWidth / canvas.clientHeight;
-    const imageAspect = backgroundTexture.image.width / backgroundTexture.image.height;
-    const aspect = imageAspect / canvasAspect;
-
-    backgroundTexture.offset.x = aspect > 1 ? (1 - 1 / aspect) / 2 : 0;
-    backgroundTexture.repeat.x = aspect > 1 ? 1 / aspect : 1;
-
-    backgroundTexture.offset.y = aspect > 1 ? 0 : (1 - aspect) / 2;
-    backgroundTexture.repeat.y = aspect > 1 ? 1 : aspect;
-}
+skybox.colorSpace = THREE.SRGBColorSpace;
+scene.background = skybox;
 
 camera.position.set(0, 50, 70);
 
 controls.target.set(0, 8, -10);
+controls.enabled = true;
+controls.enableZoom = false;
 controls.update();
+
+let targetDistance = camera.position.distanceTo(controls.target);
+
+renderer.domElement.addEventListener('wheel', function(event) {
+    event.preventDefault();
+
+    targetDistance *= Math.exp(event.deltaY * 0.001);
+    targetDistance = THREE.MathUtils.clamp(targetDistance, 35, 150);
+}, { passive: false });
 
 const ambientLight = new THREE.AmbientLight(0xffffff, 1.5);
 scene.add(ambientLight);
@@ -709,7 +711,22 @@ function update() {
         }
     });
 
-    updateBackground();
+    const direction = camera.position.clone()
+        .sub(controls.target)
+        .normalize();
+
+    const currentDistance = camera.position.distanceTo(controls.target);
+
+    const newDistance = THREE.MathUtils.lerp(
+        currentDistance,
+        targetDistance,
+        1 - Math.exp(-8 * delta)
+    );
+
+    camera.position.copy(controls.target)
+        .addScaledVector(direction, newDistance);
+
+    controls.update();
 
     renderer.render(scene, camera);
 }
