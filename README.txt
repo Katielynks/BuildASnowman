@@ -1,0 +1,25 @@
+Features:
+    - An interactive snowman dress-up game.
+    - A Blender made textured 3D snowman model.
+    - Multiple customizable accessories (four different hats, two scarves, and two pairs of mittens)
+    - Accessories individually modeled in Blender and imported as OBJ files.
+    - Different materials, colours, and knitted textures for each accessory.
+    - Accessories can be picked up, dragged around the scene, and placed onto the snowman, snapping to their corresponding positions.
+    - The snowman can wear a hat, scarf, and mittens at the same time.
+    - Accessories of the same type can be exchanged and will automatically return the previously equipped accessory to its original position.
+    - A gravity system allows accessories to fall back gently on the snow when released.
+    - A snowy platform with an uneven snow surface and textured wooden base for the snow globe
+    - Animated snow particles continuously fall in a random pattern within the snow globe.
+    - Snow particles are constrained within the spherical snow globe and regenerate as they reach the ground.
+    - A translucent glass sphere surrounds the scene creating a snow globe effect.
+    - A winter-themed background as the environment.
+Instructions: 
+    - Use the mouse to rotate the camera and explore the snow globe.
+    - Click and drag an accessory to pick it up and move it around the scene.
+    - Drag a hat toward the snowman's head to equip it.
+    - Drag a scarf toward the snowman's neck to equip it.
+    - Drag a mitten toward the corresponding hand to equip it.
+    - Release an accessory close to its associated attachment position to snap it onto the snowman.
+    - Drag an equipped accessory away to remove it.
+    - Try different hats, scarves, and mittens to customize the snowman's appearance.
+    - Equip a different accessory of the same type to replace the current one.
