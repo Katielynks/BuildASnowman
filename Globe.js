@@ -1,6 +1,7 @@
 import { setup, createScene, loadOBJAsync } from './js/setup.js';
 import * as THREE from './js/three.module.js';
 import { SourceLoader } from './js/SourceLoader.js';
+import { createDrops } from './js/accessoryDrops.js';
 
 
 // Setup the renderer
@@ -515,7 +516,6 @@ function addAccessory(path, materials, startX, startZ, scale = 2, yOffset = -0.5
         model.scale.set(scale, scale, scale);
 
         hat.add(model);
-        scene.add(hat);
 
         // Centre the model and place its bottom at the origin
         const bounds = new THREE.Box3().setFromObject(model);
@@ -539,6 +539,15 @@ function addAccessory(path, materials, startX, startZ, scale = 2, yOffset = -0.5
     return hat;
 }
 
+const drops = createDrops(
+    THREE,
+    scene,
+    accessories,
+    floorY,
+    globe,
+    snowFloor
+);
+
 const raycaster = new THREE.Raycaster();
 const mouse = new THREE.Vector2();
 
@@ -560,7 +569,7 @@ function updateMouse(event) {
 renderer.domElement.addEventListener('pointerdown', function(event) {
     updateMouse(event);
 
-    const hits = raycaster.intersectObjects(accessories, true);
+    const hits = raycaster.intersectObjects(drops.pickable(), true);
 
     if (hits.length === 0) return;
 
@@ -661,22 +670,8 @@ function update() {
     requestAnimationFrame(update);
 
     const delta = Math.min(clock.getDelta(), 0.05);
-
-    accessories.forEach(function(accessory) {
-        if (accessory === draggedAccessory || accessory.userData.attached) {
-            return;
-        }
-
-        if (accessory.position.y > floorY) {
-            accessory.userData.velocity -= 15 * delta;
-            accessory.position.y += accessory.userData.velocity * delta;
-        }
-
-        if (accessory.position.y <= floorY) {
-            accessory.position.y = floorY;
-            accessory.userData.velocity = 0;
-        }
-    });
+    
+    drops.update(delta, draggedAccessory);
 
     // Animate the snowflakes
     snowflakes.forEach(function(snowflake) {
@@ -732,4 +727,42 @@ function update() {
 }
 
 update();
+
+const panel = document.getElementById('accessory-panel');
+const toggleButton = document.getElementById('panel-toggle');
+
+toggleButton.addEventListener('click', function() {
+    panel.classList.toggle('open');
+
+    toggleButton.innerHTML = panel.classList.contains('open')
+        ? '&#10095;'
+        : '&#10094;';
+});
+
+const accessoryIcons = [
+    'greenhat.png',
+    'pinkhat.png',
+    'flowerhat.png',
+    'brownhat.png',
+    'greenscarf.png',
+    'pinkscarf.png',
+    'redgloves.png',
+    'yellowgloves.png'
+];
+
+const panelContent = document.getElementById('panel-content');
+
+accessoryIcons.forEach(function(filename) {
+    const icon = document.createElement('img');
+
+    icon.src = 'textures/placeholders/' + filename;
+    icon.alt = filename.split('.')[0];
+    icon.classList.add('accessory-icon');
+
+    icon.addEventListener('click', function() {
+        drops.request(filename);
+    });
+
+    panelContent.appendChild(icon);
+});
 
