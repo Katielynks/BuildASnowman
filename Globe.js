@@ -587,6 +587,134 @@ function isOverElement(event, element) {
     );
 }
 
+function createStarGlow() {
+
+    const glowCanvas = document.createElement('canvas');
+    glowCanvas.width = 256;
+    glowCanvas.height = 256;
+
+    const ctx = glowCanvas.getContext('2d');
+
+    const gradient = ctx.createRadialGradient(
+        128, 128, 0,
+        128, 128, 128
+    );
+
+    gradient.addColorStop(0.0, 'rgba(255, 248, 190, 0.9)');
+    gradient.addColorStop(0.2, 'rgba(255, 240, 160, 0.5)');
+    gradient.addColorStop(0.5, 'rgba(255, 230, 130, 0.15)');
+    gradient.addColorStop(1.0, 'rgba(255, 230, 130, 0.0)');
+
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, 256, 256);
+
+    const glowTexture = new THREE.CanvasTexture(glowCanvas);
+    glowTexture.colorSpace = THREE.SRGBColorSpace;
+
+    const glowMaterial = new THREE.SpriteMaterial({
+        map: glowTexture,
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        opacity: 0.8
+    });
+
+    const glow = new THREE.Sprite(glowMaterial);
+
+    glow.scale.set(2.5, 2.5, 1);
+
+    return glow;
+}
+
+const treeTexture = new THREE.TextureLoader().load(
+    'textures/treeleaves.png'
+);
+
+treeTexture.colorSpace = THREE.SRGBColorSpace;
+treeTexture.wrapS = THREE.RepeatWrapping;
+treeTexture.wrapT = THREE.RepeatWrapping;
+treeTexture.repeat.set(2, 2);
+
+// Christmas tree
+await loadOBJAsync(['obj/Tree.obj'], function (models) {
+
+    const christmasTree = models[0];
+
+    christmasTree.traverse(function (child) {
+
+        if (child instanceof THREE.Mesh) {
+
+            console.log(child.name);
+
+            if (child.name.includes("Tree")) {
+                child.material = new THREE.MeshStandardMaterial({
+                    map: treeTexture,
+                    color: 0xffffff,
+                    roughness: 0.85,
+                    metalness: 0.0,
+                });
+                console.log(child.geometry.attributes.uv);
+            }
+            else if (child.name.includes("Snow")) {
+                child.material = new THREE.MeshStandardMaterial({
+                    color: 0xF5FAFF,
+                    roughness: 1.0
+                });
+            }
+            else if (child.name.includes("Trunk")) {
+                child.material = new THREE.MeshStandardMaterial({
+                    color: 0x62412B,
+                    roughness: 1.0
+                });
+            }
+            else if (child.name.includes("Ornaments")) {
+                child.material = new THREE.MeshStandardMaterial({
+                    color: 0xB52232,
+                    metalness: 0.4,
+                    roughness: 0.2
+                });
+            }
+            else if (child.name.includes("Lights")) {
+                child.material = new THREE.MeshStandardMaterial({
+                    color: 0xFFE3A1,
+                    emissive: 0xFFD580,
+                    emissiveIntensity: 1.5
+                });
+            }
+            else if (child.name.includes("Star")) {
+
+                child.material = new THREE.MeshStandardMaterial({
+                    color: 0xFFF2A6,
+                    emissive: 0xFFE680,
+                    emissiveIntensity: 1.5,
+                    metalness: 0.2,
+                    roughness: 0.15
+                });
+
+                // Find the centre of the star
+                child.geometry.computeBoundingBox();
+
+                const starCenter = child.geometry.boundingBox.getCenter(
+                    new THREE.Vector3()
+                );
+
+                // Add a soft glowing halo
+                const glow = createStarGlow();
+
+                glow.position.copy(starCenter);
+
+                child.add(glow);
+            }
+        }
+    });
+
+    christmasTree.scale.setScalar(2.8);
+    christmasTree.position.set(-7.5, floorY, -16);
+    christmasTree.rotation.y = Math.PI / 8;
+
+    scene.add(christmasTree);
+});
+
 function updateMouse(event) {
     const rect = renderer.domElement.getBoundingClientRect();
 
@@ -635,6 +763,59 @@ renderer.domElement.addEventListener('pointerdown', function(event) {
     if (raycaster.ray.intersectPlane(dragPlane, dragPoint)) {
         dragOffset.copy(draggedAccessory.position).sub(dragPoint);
     }
+});
+
+await loadOBJAsync(['obj/Presents.obj'], function(models) {
+
+    const presents = models[0];
+
+    presents.traverse(function(child) {
+
+        if (child instanceof THREE.Mesh) {
+
+            // Red wrapping paper
+            if (child.name.includes("Boxes1")) {
+                child.material = new THREE.MeshStandardMaterial({
+                    color: 0xB51D32,
+                    metalness: 0.15,
+                    roughness: 0.4
+                });
+            }
+
+            // Champagne gold wrapping paper
+            else if (child.name.includes("Boxes2")) {
+                child.material = new THREE.MeshStandardMaterial({
+                    color: 0xF5DCA5,
+                    metalness: 0.25,
+                    roughness: 0.4
+                });
+            }
+
+            // Golden satin ribbons
+            else if (child.name.includes("Bows1")) {
+                child.material = new THREE.MeshStandardMaterial({
+                    color: 0xEFC35B,
+                    metalness: 0.4,
+                    roughness: 0.25
+                });
+            }
+
+            // Red satin ribbons
+            else if (child.name.includes("Bows2")) {
+                child.material = new THREE.MeshStandardMaterial({
+                    color: 0xC51B30,
+                    metalness: 0.3,
+                    roughness: 0.25
+                });
+            }
+        }
+    });
+
+    presents.scale.setScalar(2);
+    presents.position.set(-11, floorY, -8.5);
+    presents.rotation.y = Math.PI/12;
+
+    scene.add(presents);
 });
 
 window.addEventListener('pointermove', function(event) {
