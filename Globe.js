@@ -557,6 +557,36 @@ const dragOffset = new THREE.Vector3();
 
 let draggedAccessory = null;
 
+const trashBin = document.getElementById('trash-bin');
+const dragPreview = document.getElementById('drag-preview');
+const accessoryPanel = document.getElementById('accessory-panel');
+
+// Match each 3D accessory with its 2D icon
+const previewIcons = [
+    'pinkhat.png',
+    'greenhat.png',
+    'flowerhat.png',
+    'brownhat.png',
+    'pinkscarf.png',
+    'greenscarf.png',
+    'redgloves.png',
+    'redgloves.png',
+    'yellowgloves.png',
+    'yellowgloves.png'
+];
+
+// Check whether the cursor is inside an element
+function isOverElement(event, element) {
+    const rect = element.getBoundingClientRect();
+
+    return (
+        event.clientX >= rect.left &&
+        event.clientX <= rect.right &&
+        event.clientY >= rect.top &&
+        event.clientY <= rect.bottom
+    );
+}
+
 function updateMouse(event) {
     const rect = renderer.domElement.getBoundingClientRect();
 
@@ -610,19 +640,96 @@ renderer.domElement.addEventListener('pointerdown', function(event) {
 window.addEventListener('pointermove', function(event) {
     if (!draggedAccessory) return;
 
-    updateMouse(event);
+    const overPanel =
+        accessoryPanel.classList.contains('open') &&
+        isOverElement(event, accessoryPanel);
 
-    if (raycaster.ray.intersectPlane(dragPlane, dragPoint)) {
-        draggedAccessory.position.copy(dragPoint).add(dragOffset);
+    const overTrash =
+        overPanel && isOverElement(event, trashBin);
+
+    if (overPanel) {
+
+        // Hide the 3D accessory
+        draggedAccessory.visible = false;
+
+        const index = accessories.indexOf(draggedAccessory);
+
+        const iconMapping = [1, 0, 2, 3, 5, 4, 6, 6, 7, 7];
+
+        const sidebarIcons = document.querySelectorAll('.accessory-icon');
+
+        dragPreview.src = sidebarIcons[iconMapping[index]].src;
+
+        dragPreview.style.display = 'block';
+        dragPreview.style.left = event.clientX + 'px';
+        dragPreview.style.top = event.clientY + 'px';
+
+    } else {
+
+        // Return to the 3D accessory
+        draggedAccessory.visible = true;
+        dragPreview.style.display = 'none';
+
+        updateMouse(event);
+
+        if (raycaster.ray.intersectPlane(dragPlane, dragPoint)) {
+            draggedAccessory.position
+                .copy(dragPoint)
+                .add(dragOffset);
+        }
     }
+
+    trashBin.classList.toggle('drag-over', overTrash);
 });
 
-window.addEventListener('pointerup', function() {
+window.addEventListener('pointerup', function(event) {
     if (!draggedAccessory) return;
 
     controls.enabled = true;
 
     const type = draggedAccessory.userData.type;
+
+    const overPanel =
+        accessoryPanel.classList.contains('open') &&
+        isOverElement(event, accessoryPanel);
+
+    const overTrash =
+        overPanel && isOverElement(event, trashBin);
+
+    // Reset the visual preview
+    dragPreview.style.display = 'none';
+    trashBin.classList.remove('drag-over');
+
+    draggedAccessory.visible = true;
+
+    // Remove accessory from the globe
+    if (overTrash) {
+
+        scene.remove(draggedAccessory);
+
+        draggedAccessory.userData.attached = false;
+        draggedAccessory.userData.velocity = 0;
+        draggedAccessory.userData.fall = null;
+
+        if (equipped[type] === draggedAccessory) {
+            equipped[type] = null;
+        }
+
+        draggedAccessory = null;
+        return;
+    }
+
+    // Return accessory to the snow if released
+    // over the menu but outside the garbage can
+    if (overPanel) {
+        draggedAccessory.position.copy(
+            draggedAccessory.userData.startPosition
+        );
+
+        draggedAccessory.userData.velocity = 0;
+        draggedAccessory = null;
+        return;
+    }
 
     let targetPosition;
 

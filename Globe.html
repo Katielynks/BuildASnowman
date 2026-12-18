@@ -17,27 +17,50 @@
 </head>
 
 <body>
-  <canvas id="webglcanvas"></canvas>
-  <script src="js/WebGL.js"></script>
-  <script type="module" src="js/three.module.js"></script>
-  <script type="module" src="js/setup.js"></script>
-  <script type="module" src="js/OBJLoader.js"></script>
-  <script type="module" src="js/SourceLoader.js"></script>
-  <script type="module" src="js/OrbitControls.js"></script>
-  <script type="module" src="js/BufferGeometryUtils.js"></script>
-  <script type="module" src="js/GLTFLoader.js"></script>
-  <script type="module" src="js/KeyboardState.js"></script>
-  <script type="module" src="Globe.js"></script>
+<canvas id="webglcanvas"></canvas>
+<script src="js/WebGL.js"></script>
+<script type="module" src="js/three.module.js"></script>
+<script type="module" src="js/setup.js"></script>
+<script type="module" src="js/OBJLoader.js"></script>
+<script type="module" src="js/SourceLoader.js"></script>
+<script type="module" src="js/OrbitControls.js"></script>
+<script type="module" src="js/BufferGeometryUtils.js"></script>
+<script type="module" src="js/GLTFLoader.js"></script>
+<script type="module" src="js/KeyboardState.js"></script>
+<script type="module" src="Globe.js"></script>
 
 
-  <div id="accessory-panel">
+<div id="accessory-panel">
+
     <button id="panel-toggle" aria-label="Toggle accessories">
         &#10094;
     </button>
 
-    <div id="panel-content">
+    <div id="panel-content"></div>
+
+    <div id="trash-container">
+        <div id="trash-bin" aria-label="Remove accessory">
+            <svg width="38" height="38"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.7"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+
+                <path d="M3 6h18"/>
+                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+                <path d="M5 6l1 14a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-14"/>
+                <path d="M10 10v7"/>
+                <path d="M14 10v7"/>
+
+            </svg>
+        </div>
     </div>
+
 </div>
+
+<img id="drag-preview" alt="" draggable="false">
 
 </body>
 
