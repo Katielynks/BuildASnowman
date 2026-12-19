@@ -7,4 +7,5 @@ js/GLTFLoader.js linguist-vendored=true
 js/BufferGeometryUtils.js linguist-vendored=true
 js/OrbitControls.js linguist-vendored=true
 js/OBJLoader.js linguist-vendored=true
+js/KeyboardState.js linguist-vendored=true
 js/WebGL.js linguist-vendored=true
