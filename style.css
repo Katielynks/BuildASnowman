@@ -136,3 +136,46 @@
 
     filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.2));
 }
+
+/* Game title and instructions */
+
+#game-info {
+    position: fixed;
+    top: 35px;
+    left: 40px;
+    z-index: 10;
+
+    color: white;
+    font-family: Georgia, serif;
+
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+
+    pointer-events: none;
+    user-select: none;
+}
+
+
+#game-info h1 {
+    font-family: 'Great Vibes', cursive;
+    font-size: 64px;
+    font-weight: 400;
+    margin: 10px 0;
+}
+
+.game-description {
+    font-size: 25px;
+    font-style: italic;
+    opacity: 0.9;
+    margin: 0 0 25px;
+}
+
+.game-instructions {
+    font-family: Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.8;
+    opacity: 0.85;
+}
+
+.game-instructions p {
+    margin: 5px 0;
+}

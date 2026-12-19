@@ -462,7 +462,27 @@ addAccessory('obj/longscarf.obj', {
     Scarf: lscarfMaterial
 }, 5, -15, 2.0, 0, 'scarf');
 
+const crownPetalMaterial = new THREE.MeshStandardMaterial({
+    color: 0x349beb,
+    roughness: 0.85,
+    side: THREE.DoubleSide
+});
 
+const crownCenterMaterial = new THREE.MeshStandardMaterial({
+    color: 0xE9AE38,
+    roughness: 0.9
+});
+
+const crownLeafMaterial = new THREE.MeshStandardMaterial({
+    color: 0x477A3C,
+    roughness: 0.9,
+    side: THREE.DoubleSide
+});
+
+const crownVineMaterial = new THREE.MeshStandardMaterial({
+    color: 0x34552D,
+    roughness: 1.0
+});
 
 
 const redGloveMaterial = new THREE.MeshStandardMaterial({
@@ -492,6 +512,14 @@ addAccessory('obj/MittenL.obj', {
 addAccessory('obj/MittenR.obj', {
     Mitten: yellowMittenMaterial
 }, 5, -7, 1.5, 0, 'rightGlove');
+
+addAccessory('obj/flowerCrown.obj', {
+    Petals: crownPetalMaterial,
+    Centers: crownCenterMaterial,
+    Leaves: crownLeafMaterial,
+    Vine: crownVineMaterial
+}, 4, -3, 2.0, -1.2);
+
 
 
 function addAccessory(path, materials, startX, startZ, scale = 2, yOffset = -0.5, type = 'hat') {
@@ -575,7 +603,8 @@ const previewIcons = [
     'redgloves.png',
     'redgloves.png',
     'yellowgloves.png',
-    'yellowgloves.png'
+    'yellowgloves.png',
+    'crown.png'
 ];
 
 // Check whether the cursor is inside an element
@@ -889,7 +918,7 @@ window.addEventListener('pointermove', function(event) {
 
         const index = accessories.indexOf(draggedAccessory);
 
-        const iconMapping = [1, 0, 2, 3, 5, 4, 6, 6, 7, 7];
+        const iconMapping = [1, 0, 2, 3, 5, 4, 6, 6, 7, 7, 8];
 
         const sidebarIcons = document.querySelectorAll('.accessory-icon');
 
@@ -1133,7 +1162,8 @@ const accessoryIcons = [
     'greenscarf.png',
     'pinkscarf.png',
     'redgloves.png',
-    'yellowgloves.png'
+    'yellowgloves.png',
+    'crown.png'
 ];
 
 const panelContent = document.getElementById('panel-content');

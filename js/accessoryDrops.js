@@ -9,7 +9,8 @@ const icons = {
     'greenscarf.png': [5],
     'pinkscarf.png': [4],
     'redgloves.png': [6, 7],
-    'yellowgloves.png': [8, 9]
+    'yellowgloves.png': [8, 9],
+    'crown.png': [10]
 };
 
 export function createDrops(
