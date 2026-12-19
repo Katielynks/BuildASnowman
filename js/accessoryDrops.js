@@ -250,5 +250,39 @@ export function createDrops(
         );
     }
 
-    return { request, update, pickable };
+// Create an accessory directly from a sidebar drag
+function take(filename) {
+
+    const key = filename.split('/').pop().toLowerCase();
+
+    if (!icons[key]) return null;
+
+    const group = icons[key].map(i => accessories[i]);
+
+        const available = group.filter(item =>
+            item &&
+            item.children.length &&
+            item.parent !== scene
+        );
+
+        if (!available.length) return null;
+
+        pending.delete(key);
+
+        const item = available[0];
+
+        measure(item);
+
+        item.userData.velocity = 0;
+        item.userData.fall = null;
+        item.userData.attached = false;
+
+        item.position.y = item.userData.restY;
+
+        scene.add(item);
+
+        return item;
+    }
+
+    return { request, update, pickable, take };
 }

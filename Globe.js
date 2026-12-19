@@ -557,6 +557,9 @@ const dragOffset = new THREE.Vector3();
 
 let draggedAccessory = null;
 
+let sidebarDrag = null;
+let sidebarAccessory = null;
+
 const trashBin = document.getElementById('trash-bin');
 const dragPreview = document.getElementById('drag-preview');
 const accessoryPanel = document.getElementById('accessory-panel');
@@ -819,6 +822,57 @@ await loadOBJAsync(['obj/Presents.obj'], function(models) {
 });
 
 window.addEventListener('pointermove', function(event) {
+
+    // Dragging an icon from the sidebar
+    if (sidebarDrag && !draggedAccessory) {
+
+        const distance = Math.hypot(
+            event.clientX - sidebarDrag.x,
+            event.clientY - sidebarDrag.y
+        );
+
+        // Distinguish dragging from clicking
+        if (distance < 6 && !sidebarDrag.moved) return;
+
+        sidebarDrag.moved = true;
+
+        const overPanel = isOverElement(
+            event, accessoryPanel
+        );
+
+        dragPreview.src = sidebarDrag.src;
+        dragPreview.style.display = 'block';
+        dragPreview.style.left = event.clientX + 'px';
+        dragPreview.style.top = event.clientY + 'px';
+
+        // Entering the 3D scene
+        if (!overPanel &&
+            isOverElement(event, renderer.domElement)) {
+
+            const item = drops.take(sidebarDrag.filename);
+
+            if (!item) return;
+
+            draggedAccessory = item;
+            sidebarAccessory = item;
+
+            controls.enabled = false;
+
+            const direction = camera.getWorldDirection(
+                new THREE.Vector3()
+            );
+
+            dragPlane.setFromNormalAndCoplanarPoint(
+                direction,
+                headPosition
+            );
+
+            dragOffset.set(0, 0, 0);
+
+            dragPreview.style.display = 'none';
+        }
+    }
+
     if (!draggedAccessory) return;
 
     const overPanel =
@@ -864,7 +918,51 @@ window.addEventListener('pointermove', function(event) {
 });
 
 window.addEventListener('pointerup', function(event) {
-    if (!draggedAccessory) return;
+
+    const wasSidebarDrag = sidebarDrag;
+
+    sidebarDrag = null;
+
+    // A regular click on a sidebar icon
+    if (!draggedAccessory) {
+
+        dragPreview.style.display = 'none';
+
+        if (wasSidebarDrag && !wasSidebarDrag.moved) {
+            drops.request(wasSidebarDrag.filename);
+        }
+
+        controls.enabled = true;
+
+        return;
+    }
+
+    // Cancel a new accessory dragged back into the menu
+    if (sidebarAccessory === draggedAccessory) {
+
+        sidebarAccessory = null;
+
+        if (isOverElement(event, accessoryPanel)) {
+
+            scene.remove(draggedAccessory);
+
+            draggedAccessory.visible = true;
+            draggedAccessory = null;
+
+            dragPreview.style.display = 'none';
+            trashBin.classList.remove('drag-over');
+
+            controls.enabled = true;
+
+            return;
+        }
+
+        draggedAccessory.userData.startPosition.set(
+            draggedAccessory.position.x,
+            draggedAccessory.userData.restY,
+            draggedAccessory.position.z
+        );
+    }
 
     controls.enabled = true;
 
@@ -1041,16 +1139,33 @@ const accessoryIcons = [
 const panelContent = document.getElementById('panel-content');
 
 accessoryIcons.forEach(function(filename) {
+
     const icon = document.createElement('img');
 
     icon.src = 'textures/placeholders/' + filename;
     icon.alt = filename.split('.')[0];
     icon.classList.add('accessory-icon');
 
-    icon.addEventListener('click', function() {
-        drops.request(filename);
+    // Disable the browser's default image dragging
+    icon.draggable = false;
+    icon.style.touchAction = 'none';
+    icon.style.cursor = 'grab';
+
+    icon.addEventListener('pointerdown', function(event) {
+
+        if (event.button !== 0) return;
+
+        event.preventDefault();
+        event.stopPropagation();
+
+        sidebarDrag = {
+            filename: filename,
+            src: icon.src,
+            x: event.clientX,
+            y: event.clientY,
+            moved: false
+        };
     });
 
     panelContent.appendChild(icon);
 });
-
