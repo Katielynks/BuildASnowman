@@ -1,2 +1,4 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+# Exclude third-party libraries from language statistics
+js/three.module.js linguist-vendored=true
