@@ -120,29 +120,55 @@ const directionalLight = new THREE.DirectionalLight(0xffffff, 2.0);
 directionalLight.position.set(5, 10, 5);
 scene.add(directionalLight);
 
-const platformGeometry = new THREE.CylinderGeometry(
-    18.0, 
-    18.0,
-    3,
-    64
-);
-
-const woodTexture = new THREE.TextureLoader().load('textures/wood.png');
-woodTexture.colorSpace = THREE.SRGBColorSpace;
-
-const platformMaterial = new THREE.MeshStandardMaterial({
-    map: woodTexture,
-    color: 0xffffff,
-    roughness: 0.75,
-    metalness: 0.0
+// Victorian snow globe base
+const woodMaterial = new THREE.MeshStandardMaterial({
+    color: 0xB00028,
+    metalness: 0.05,
+    roughness: 0.45
 });
 
-const platform = new THREE.Mesh(platformGeometry, platformMaterial);
+const carvingMaterial1 = new THREE.MeshStandardMaterial({
+    color: 0xF5DCA5,
+    metalness: 0.55,
+    roughness: 0.35
+});
 
-platform.position.set(0, -0.2, -10);
+const carvingMaterial2 = new THREE.MeshStandardMaterial({
+    color: 0xEFC35B,
+    metalness: 0.65,
+    roughness: 0.25
+});
 
-scene.add(platform);
 
+await loadOBJAsync(['obj/base.obj'], function(models) {
+
+    const victorianBase = models[0];
+
+    victorianBase.traverse(function(child) {
+
+        if (child instanceof THREE.Mesh) {
+
+            if (child.name.includes("Wood")) {
+                child.material = woodMaterial;
+            }
+            else if (child.name.includes("Carvings1")) {
+                child.material = carvingMaterial1;
+            }
+            else if (child.name.includes("Carvings2")) {
+                child.material = carvingMaterial2;
+            }
+
+            child.castShadow = true;
+            child.receiveShadow = true;
+        }
+    });
+
+    victorianBase.scale.setScalar(1.0);
+
+    victorianBase.position.set(0, -0.45, -10);
+
+    scene.add(victorianBase);
+});
 
 const snowFloorGeometry = new THREE.CylinderGeometry(
     16,    // Top radius
@@ -189,7 +215,15 @@ for (let i = 0; i < positions.count; i++) {
 snowFloorGeometry.computeVertexNormals();
 
 
-const globeGeometry = new THREE.SphereGeometry(18, 64, 64);
+const globeGeometry = new THREE.SphereGeometry(
+    18,                         // Radius
+    64,                         // Horizontal segments
+    64,                         // Vertical segments
+    0,                          // Horizontal start
+    Math.PI * 2,                // Full circumference
+    0,                          // Vertical start (top)
+    Math.acos((1.3 - 8) / 18)    // Vertical cutoff
+);
 
 const globeMaterial = new THREE.MeshPhysicalMaterial({
     color: 0xffffff,
